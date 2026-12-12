@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal-to-Pipeline GTM Agent · built for Micro</title>
+<style>
+:root{--bg:#0b1020;--card:#131a2e;--line:#243052;--txt:#e7ecf7;--mut:#93a0bf;--a:#22c55e;--b:#eab308;--c:#f97316;--d:#64748b;--acc:#7c9cff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:22px 28px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1{margin:0;font-size:20px}small,.mut{color:var(--mut)}main{display:grid;grid-template-columns:360px 1fr;gap:18px;padding:18px 28px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}input,textarea{width:100%;background:#0e1426;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px;font:inherit}
+textarea{min-height:70px}button{background:var(--acc);color:#0b1020;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;margin-top:12px;width:100%}
+.row{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}.row:hover,.row.sel{border-color:var(--acc)}
+.tier{font-weight:800;border-radius:8px;width:44px;text-align:center;padding:6px 0;color:#0b1020}.A{background:var(--a)}.B{background:var(--b)}.C{background:var(--c)}.D{background:var(--d)}
+pre{white-space:pre-wrap;background:#0e1426;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;max-height:340px;overflow:auto}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.step{font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}.step.on{border-color:var(--a);color:var(--a)}
+.badge{font-size:11px;background:#1f2a48;padding:3px 8px;border-radius:99px}a{color:var(--acc)}
+</style></head><body>
+<header><div><h1>⚡ Signal-to-Pipeline GTM Agent</h1><small>Buying signals → scored accounts → right persona → first-touch draft → CRM-ready records. Built for the Micro GTM hackathon.</small></div>
+<div><span class="badge">DEMO MODE · synthetic data · no API key</span> &nbsp;<a href="https://github.com/Cubiczan/micro-gtm-signal-to-pipeline" target="_blank">GitHub</a></div></header>
+<main>
+<section class="card"><b>1 · Your ICP</b>
+<label>Target industries (comma separated)</label><input id="ind" value="SaaS, Fintech, Logistics, Data">
+<label>Employee band</label><div style="display:flex;gap:8px"><input id="min" type="number" value="30"><input id="max" type="number" value="800"></div>
+<label>Territories</label><input id="reg" value="US, Canada, UK">
+<label>Complementary tech</label><input id="tech" value="HubSpot, Salesforce, Snowflake, Segment, Outreach">
+<label>Buyer personas (priority order)</label><input id="per" value="VP Sales, Head of RevOps, CRO, Head of Growth">
+<label>Pain point</label><input id="pain" value="pipeline coverage and rep ramp time">
+<label>Value prop</label><textarea id="vp">We turn live buying signals into scored, CRM-ready opportunities and first-touch drafts, so reps spend time on accounts that are actually in-market.</textarea>
+<button id="run">Run agent on 5 sample accounts</button>
+<p class="mut" style="font-size:12px">Live mode (CLI) pulls firmographics, signals and contacts through Micro's MCP tools and can push A/B accounts to your CRM. See README.</p>
+</section>
+<section>
+<div class="card"><b>2 · Agent run</b><div class="steps" id="steps"></div><div id="list" class="mut">Click “Run agent”.</div></div>
+<div class="card" style="margin-top:14px"><b>3 · Account detail</b><div id="detail" class="mut">Select an account.</div></div>
+</section></main>
+<script type="module">
+import { runPipeline } from "./lib/engine.js";
+const sample = await (await fetch("./data/sample.json")).json();
+const STEPS=["Discover signals (Micro: news/jobs/funding)","Enrich firmographics (Micro: enrichment)","Score fit × intent","Find persona (Micro: contact data)","Draft first touch","Build CRM records (Micro: CRM)"];
+const $=id=>document.getElementById(id), csv=v=>v.split(",").map(s=>s.trim()).filter(Boolean);
+let results=[];
+function icp(){return {...sample.icp,industries:csv($("ind").value),minEmployees:+$("min").value,maxEmployees:+$("max").value,regions:csv($("reg").value),complementaryTech:csv($("tech").value),personas:csv($("per").value),painPoint:$("pain").value,valueProp:$("vp").value};}
+async function run(){
+  $("steps").innerHTML=STEPS.map((s,i)=>'<span class="step" id="s'+i+'">'+s+'</span>').join("");
+  for(let i=0;i<STEPS.length;i++){await new Promise(r=>setTimeout(r,180));$("s"+i).classList.add("on");}
+  results=runPipeline(sample.accounts,icp());
+  $("list").innerHTML=results.map((r,i)=>'<div class="row" data-i="'+i+'"><div class="tier '+r.scored.tier+'">'+r.scored.tier+'</div><div style="flex:1"><b>'+r.account.name+'</b><br><small>'+r.account.industry+' · '+r.account.employees+' emp · '+r.account.region+'</small></div><div><b>'+r.scored.score+'</b><small>/100</small></div></div>').join("");
+  document.querySelectorAll(".row").forEach(el=>el.onclick=()=>show(+el.dataset.i));show(0);
+}
+function show(i){const r=results[i];document.querySelectorAll(".row").forEach(e=>e.classList.toggle("sel",+e.dataset.i===i));
+  $("detail").innerHTML='<p><b>'+r.account.name+'</b> — score '+r.scored.score+' (fit '+r.scored.fit+', intent '+r.scored.intent+')</p><b>Why</b><ul>'+r.scored.reasons.map(x=>'<li>'+x+'</li>').join("")+'</ul><b>Target persona:</b> '+(r.contact?r.contact.name+' · '+r.contact.title:'none')+'<p><b>First touch</b></p><pre>Subject: '+r.outreach.subject+'\n\n'+r.outreach.body+'</pre><b>Sequence</b><ul>'+r.outreach.followUps.map(f=>'<li>Day '+f.day+' · '+f.channel+': '+f.text+'</li>').join("")+'</ul><b>CRM payload</b><pre>'+JSON.stringify(r.crm,null,2)+'</pre>';}
+$("run").onclick=run; run();
+<\/script></body></html>

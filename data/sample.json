@@ -1,0 +1,181 @@
+{
+  "icp": {
+    "asOf": "2026-12-12",
+    "industries": [
+      "SaaS",
+      "Fintech",
+      "Logistics",
+      "Data"
+    ],
+    "minEmployees": 30,
+    "maxEmployees": 800,
+    "regions": [
+      "US",
+      "Canada",
+      "UK"
+    ],
+    "complementaryTech": [
+      "HubSpot",
+      "Salesforce",
+      "Snowflake",
+      "Segment",
+      "Outreach"
+    ],
+    "personas": [
+      "VP Sales",
+      "Head of RevOps",
+      "CRO",
+      "Head of Growth"
+    ],
+    "painPoint": "pipeline coverage and rep ramp time",
+    "valueProp": "We turn live buying signals into scored, CRM-ready opportunities and first-touch drafts, so reps spend time on accounts that are actually in-market.",
+    "senderName": "[Your name]"
+  },
+  "accounts": [
+    {
+      "name": "Northwind Analytics (example)",
+      "domain": "northwind.example.com",
+      "industry": "Data / SaaS",
+      "employees": 140,
+      "region": "US",
+      "techStack": [
+        "HubSpot",
+        "Snowflake"
+      ],
+      "contacts": [
+        {
+          "name": "Alex Rivera",
+          "title": "VP Sales",
+          "email": "alex@northwind.example.com"
+        },
+        {
+          "name": "Priya Shah",
+          "title": "CFO",
+          "email": "priya@northwind.example.com"
+        }
+      ],
+      "signals": [
+        {
+          "type": "funding",
+          "date": "2026-11-28",
+          "summary": "Raised a $22M Series B to expand sales"
+        },
+        {
+          "type": "hiring_gtm",
+          "date": "2026-12-05",
+          "summary": "Posted 6 AE and 2 SDR roles"
+        }
+      ]
+    },
+    {
+      "name": "Blue Harbor Freight (example)",
+      "domain": "blueharbor.example.com",
+      "industry": "Logistics",
+      "employees": 420,
+      "region": "Canada",
+      "techStack": [
+        "Salesforce"
+      ],
+      "contacts": [
+        {
+          "name": "Jordan Lee",
+          "title": "Head of RevOps",
+          "email": "jordan@blueharbor.example.com"
+        }
+      ],
+      "signals": [
+        {
+          "type": "leadership_change",
+          "date": "2026-11-15",
+          "summary": "Hired a new CRO from a larger competitor"
+        },
+        {
+          "type": "tech_change",
+          "date": "2026-10-01",
+          "summary": "Migrated CRM to Salesforce"
+        }
+      ]
+    },
+    {
+      "name": "Ledgerly (example)",
+      "domain": "ledgerly.example.com",
+      "industry": "Fintech SaaS",
+      "employees": 65,
+      "region": "UK",
+      "techStack": [
+        "Segment",
+        "Outreach"
+      ],
+      "contacts": [
+        {
+          "name": "Sam Okafor",
+          "title": "Head of Growth",
+          "email": "sam@ledgerly.example.com"
+        }
+      ],
+      "signals": [
+        {
+          "type": "product_launch",
+          "date": "2026-12-01",
+          "summary": "Launched an SMB invoicing product"
+        },
+        {
+          "type": "competitor_churn",
+          "date": "2026-11-20",
+          "summary": "Public reviews mention leaving a competitor's tool"
+        }
+      ]
+    },
+    {
+      "name": "Granite Works Co (example)",
+      "domain": "granite.example.com",
+      "industry": "Manufacturing",
+      "employees": 2100,
+      "region": "US",
+      "techStack": [],
+      "contacts": [
+        {
+          "name": "Taylor Morgan",
+          "title": "Director of Sales",
+          "email": "taylor@granite.example.com"
+        }
+      ],
+      "signals": [
+        {
+          "type": "negative_news",
+          "date": "2026-11-30",
+          "summary": "Announced layoffs in its sales org"
+        }
+      ]
+    },
+    {
+      "name": "Quillstack (example)",
+      "domain": "quillstack.example.com",
+      "industry": "SaaS",
+      "employees": 38,
+      "region": "US",
+      "techStack": [
+        "HubSpot"
+      ],
+      "contacts": [
+        {
+          "name": "Morgan Diaz",
+          "title": "CRO",
+          "email": "morgan@quillstack.example.com"
+        }
+      ],
+      "signals": [
+        {
+          "type": "web_traffic_spike",
+          "date": "2026-08-10",
+          "summary": "Traffic up 3x after a Product Hunt launch"
+        },
+        {
+          "type": "expansion",
+          "date": "2026-12-08",
+          "summary": "Opened a second office in Austin"
+        }
+      ]
+    }
+  ]
+}

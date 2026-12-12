@@ -1,0 +1,14 @@
+{
+  "name": "micro-gtm-signal-to-pipeline",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node test.mjs",
+    "demo": "node cli.mjs --demo",
+    "build": "node test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
