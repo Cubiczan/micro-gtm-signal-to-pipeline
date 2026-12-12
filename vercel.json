@@ -1,0 +1,5 @@
+{
+  "buildCommand": "node test.mjs",
+  "outputDirectory": ".",
+  "framework": null
+}
