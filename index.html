@@ -27,7 +27,7 @@ pre{white-space:pre-wrap;background:#0e1426;border:1px solid var(--line);border-
 <label>Pain point</label><input id="pain" value="pipeline coverage and rep ramp time">
 <label>Value prop</label><textarea id="vp">We turn live buying signals into scored, CRM-ready opportunities and first-touch drafts, so reps spend time on accounts that are actually in-market.</textarea>
 <button id="run">Run agent on 5 sample accounts</button>
-<p class="mut" style="font-size:12px">Live mode (CLI) pulls firmographics, signals and contacts through Micro's MCP tools and can push A/B accounts to your CRM. See README.</p>
+<p class="mut" style="font-size:12px">Live mode (CLI) runs real Micro API orders (quote, order, result at trymicro.io/api/live/v1) for news, funding, hiring, enrichment and site maps. See README.</p>
 </section>
 <section>
 <div class="card"><b>2 · Agent run</b><div class="steps" id="steps"></div><div id="list" class="mut">Click “Run agent”.</div></div>
@@ -36,7 +36,7 @@ pre{white-space:pre-wrap;background:#0e1426;border:1px solid var(--line);border-
 <script type="module">
 import { runPipeline } from "./lib/engine.js";
 const sample = await (await fetch("./data/sample.json")).json();
-const STEPS=["Discover signals (Micro: news/jobs/funding)","Enrich firmographics (Micro: enrichment)","Score fit × intent","Find persona (Micro: contact data)","Draft first touch","Build CRM records (Micro: CRM)"];
+const STEPS=["Signals · Micro: PredictLeads news + LeadMagic funding/jobs","Firmographics · Micro: Prospeo + Firecrawl map","Score fit × intent","Pick persona","Draft first touch (Micro: MillionVerifier check)","Build CRM-ready records"];
 const $=id=>document.getElementById(id), csv=v=>v.split(",").map(s=>s.trim()).filter(Boolean);
 let results=[];
 function icp(){return {...sample.icp,industries:csv($("ind").value),minEmployees:+$("min").value,maxEmployees:+$("max").value,regions:csv($("reg").value),complementaryTech:csv($("tech").value),personas:csv($("per").value),painPoint:$("pain").value,valueProp:$("vp").value};}

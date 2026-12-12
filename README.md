@@ -19,32 +19,47 @@ enrichment, web scraping, SEO and social media, so one MCP connection covers eve
             ICP (industries, size band, territories, tech, personas, pain, value prop)
                                    │
  target domains ──► ┌──────────────┴──────────────────────────────┐
-                    │  Micro MCP (one connection, tools/list)      │
-                    │  • news / jobs / funding / web scraping  ──► signals[]
-                    │  • company enrichment                    ──► firmographics
-                    │  • contact / people data                 ──► contacts[]
+                    │  Micro API /api/live/v1 (quote -> order)      │
+                    │  • PredictLeads news, LeadMagic funding+jobs ──► signals[]
+                    │  • Prospeo enrichment, Firecrawl site map  ──► firmographics
+                    │  • MillionVerifier email check            ──► safe-to-send
                     └──────────────┬──────────────────────────────┘
                                    ▼
                 lib/engine.js (pure, tested, shared by web + CLI)
             scoreAccount → pickPersona → draftOutreach → toCrmRecords
                                    ▼
-          ranked table + pipeline-output.json ──► Micro CRM tools (--push-crm, A/B tiers only)
+          ranked table + pipeline-output.json (CRM-ready company/contact/deal/note/task)
 ```
 
-## Micro tools used
+## Micro tools and endpoints used
 
-The client (`micro-client.mjs`) speaks standard MCP (Streamable HTTP, JSON-RPC 2.0):
-`initialize` → `tools/list` → `tools/call`. It does not hard-code tool names. It discovers
-your Micro workspace's tools and maps each pipeline step by capability. To pin an exact tool,
-set the matching env var:
+Built on the **Micro API** (https://www.trymicro.io/docs, base URL `https://www.trymicro.io`), one key and one balance for every tool:
 
-| Step | Micro capability | Env override |
+| Endpoint | Used for |
+|---|---|
+| `GET /api/live/v1/catalog/products/{id}` | read each tool's input_schema, price_micro, maximum_micro |
+| `POST /api/live/v1/quotes` | --quote mode: price the whole run before spending |
+| `POST /api/live/v1/orders` (Idempotency-Key, max_cost_microusd) | run each tool under a spending ceiling |
+| `GET /api/live/v1/orders/{id}` and `GET /api/live/v1/orders/{id}/result` | poll status and collect results |
+
+Micro catalog tools (real product IDs from the public catalog):
+
+| Step | Micro tool | Product ID |
 |---|---|---|
-| Signals | news, job postings, funding, web search | `MICRO_TOOL_SIGNALS` |
-| Enrich | company / firmographic enrichment | `MICRO_TOOL_ENRICH` |
-| Persona | contact / people data | `MICRO_TOOL_CONTACT` |
-| Scrape | web scraping of company pages | `MICRO_TOOL_SCRAPE` |
-| CRM | create company / contact / deal | `MICRO_TOOL_CRM` |
+| Signals: news events | PredictLeads · A company's classified news events by domain | `prd_0905d9b77a4ea111f0d73349` |
+| Signals: funding | LeadMagic · A company's funding history by domain or name | `prd_0be338c894d9e89c74f63543` |
+| Signals: GTM hiring | LeadMagic · Search job postings by company, location or date | `prd_130bf50781e032f43c462365` |
+| Firmographics | Prospeo · Company lookup and enrichment | `prd_936cb606320135d679a25096` |
+| Site map (pricing, careers, customers) | Firecrawl · Map a website | `prd_b23a635bc3af7a5ae6b81702` |
+| Email check before any send | MillionVerifier · Verify email | `prd_011388db23ff67154cb71e0e` |
+
+**Agent mode:** connect any MCP client to Micro's remote MCP server `https://www.trymicro.io/mcp` (OAuth, or bearer MICRO_API_KEY with usage:read) and paste [PROMPT.md](PROMPT.md). Codex example:
+
+```toml
+[mcp_servers.micro]
+url = "https://www.trymicro.io/mcp"
+bearer_token_env_var = "MICRO_API_KEY"
+```
 
 ## Run it
 
@@ -52,9 +67,9 @@ set the matching env var:
 git clone https://github.com/Cubiczan/micro-gtm-signal-to-pipeline && cd micro-gtm-signal-to-pipeline
 npm test                     # unit tests on the scoring engine
 npm run demo                 # synthetic accounts, no key needed
-cp .env.example .env         # add MICRO_MCP_URL + MICRO_API_KEY (never commit .env)
-node --env-file=.env cli.mjs --domains acme.com,globex.com            # live via Micro
-node --env-file=.env cli.mjs --domains acme.com --push-crm            # also write A/B tiers to CRM
+cp .env.example .env         # add MICRO_API_KEY (orders:write, usage:read) (never commit .env)
+node --env-file=.env cli.mjs --quote --domains acme.com,globex.com    # price it on Micro, no spend
+node --env-file=.env cli.mjs --domains acme.com,globex.com            # live run through Micro orders
 ```
 
 The web workbench (`index.html`) is static: open it with any static server, or use the live demo.
